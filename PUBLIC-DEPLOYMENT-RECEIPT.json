@@ -4,37 +4,37 @@
   "status": "release-qualified",
   "operation": "release",
   "qualificationClass": "private-required",
-  "publicCandidateSha": "4193c1c7809fdb832ba957802c75dfa49f7cec33",
-  "publicManifestSha256": "4b41fbab4722dba52e451cbdf9388c6213d73e911428c20df1d59033b3070513",
+  "publicCandidateSha": "70b3678249449cc7211205c1a011192cb64c5cb5",
+  "publicManifestSha256": "cc443c87c7a41b05c3705205a57b80e60bf2ad16b6e3ac4237285ede3909f12c",
   "projectionPolicySha256": "3ca93bcd93e8ea2f741af3a07ff802e9d2fbedbee24b79492a9b9c61320cd73a",
   "promotionPolicySha256": "bfc78c0b1475c5016ba55948f24cad95ae67eb8a823e70329c295ddbe0b47a20",
-  "bundleSha256": "a899bd8e0db16bd3845f8367116526d4646e6845aa4b22e5699b516c363900f8",
-  "publicWorkflowSha": "493ff4fb9e4d2ec7be969594fce66f3d64bd1d84",
-  "workflowRunId": 48545951375,
+  "bundleSha256": "62f9d593dea4eb896db1d66194a521ba8f2478c1ed2dbbd16bea260fec8987f5",
+  "publicWorkflowSha": "f78e82bf8b686743d4ec03838de0b2bd87342caf",
+  "workflowRunId": 48546064132,
   "workflowRunAttempt": 1,
-  "artifactId": 16405777602,
-  "artifactArchiveSha256": "4d52a4e0442566101603332ecd644c3fb7ac6853efc405e7df70934d66677cf6",
-  "buildReceiptSha256": "3f27cd886fc1fb043471fd5cd66789140db125988f661fe93bee8f94cd6c003d",
-  "promotionControlSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
-  "previousDeploymentHead": "b1316d528964a7237bcac9885aa2af47e6d5cb36",
+  "artifactId": 16405238522,
+  "artifactArchiveSha256": "34cbb618d34c14f1ab502a980d570adcb6941199ca4700a3b6ceb4a56fabb38a",
+  "buildReceiptSha256": "d18c3d3d0a9ffe1487d320afb788b30ccea79c49c3ca28682411ecc2d108e035",
+  "promotionControlSha": "b6a725c3fc955d74a219e325eabf79fe92070182",
+  "previousDeploymentHead": "93f10a9260dd49afd8e9921eefbe99772388343b",
   "approvedGateCount": 3,
-  "approvalSha256": "0af88cacc90f188748cd528b5254e36097f03bce5aa15b40795e03418b893c16",
+  "approvalSha256": "dcbcb90179f6a482c66eadc9b58af406d2c1798085ab6385a3990eb283ca10b0",
   "promotionRequest": {
     "schemaVersion": 1,
     "eventName": "push",
     "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
-    "promotionControlSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
+    "promotionControlSha": "b6a725c3fc955d74a219e325eabf79fe92070182",
     "workflowRef": "mark-e-deyoung/osd-pages-writer-rehearsal/.github/workflows/public-promote-exact.yml@refs/heads/release-control",
-    "workflowSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
+    "workflowSha": "b6a725c3fc955d74a219e325eabf79fe92070182",
     "actor": "mark-e-deyoung",
     "actorId": 1854350,
     "triggeringActor": "mark-e-deyoung",
-    "approvalSha256": "0af88cacc90f188748cd528b5254e36097f03bce5aa15b40795e03418b893c16",
+    "approvalSha256": "dcbcb90179f6a482c66eadc9b58af406d2c1798085ab6385a3990eb283ca10b0",
     "requestPath": ".github/promotion-request.json",
-    "requestSha256": "9f3d9630af1f4ba8065fff82064ed1099c7533a982730d757ec19864d26c63ee",
+    "requestSha256": "6ad2fbc5a366defde59a633227c3f10d99ef0b30ba276551d46b90de165d77d0",
     "requestBytes": 113
   },
-  "promotionRunId": 48549553635,
+  "promotionRunId": 48550238667,
   "promotionRunAttempt": 1,
   "files": [
     {
@@ -44,8 +44,8 @@
     },
     {
       "path": "404.html",
-      "bytes": 226,
-      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+      "bytes": 224,
+      "sha256": "4dca8cee48cb51a251f551306d5bc247524b0d2e3f5cb8df01879e56d29aa96b"
     },
     {
       "path": "LICENSE.txt",
@@ -58,19 +58,19 @@
       "sha256": "c90ae314eb06ec8bd1749315d0af510655b1e250045fbb46d110cb8335dc919c"
     },
     {
-      "path": "assets/known-good.txt",
-      "bytes": 45,
-      "sha256": "d1e164779a4568cf669e36131348911bbd05f86cdcfab09d2c068ea554cc4548"
+      "path": "assets/successor.txt",
+      "bytes": 44,
+      "sha256": "978cfc2f0c90ad3fdc3525233404375a65e41a8e02402925041af8bbeec90ca3"
     },
     {
       "path": "index.html",
-      "bytes": 226,
-      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+      "bytes": 224,
+      "sha256": "4dca8cee48cb51a251f551306d5bc247524b0d2e3f5cb8df01879e56d29aa96b"
     },
     {
       "path": "version.json",
       "bytes": 28,
-      "sha256": "a59a29dafabb60202a77fdaaf8ac2cdd50387d81b3c19bf4cc63c9da6af1be2e"
+      "sha256": "b468916b4d0de79b55387fbce046e2a92ced0954c2ee3255b3dd7b5fbf9eaff1"
     }
   ]
 }
