@@ -2,39 +2,39 @@
   "schemaVersion": 1,
   "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
   "status": "release-qualified",
-  "operation": "rollback",
+  "operation": "release",
   "qualificationClass": "private-required",
-  "publicCandidateSha": "4193c1c7809fdb832ba957802c75dfa49f7cec33",
-  "publicManifestSha256": "4b41fbab4722dba52e451cbdf9388c6213d73e911428c20df1d59033b3070513",
-  "projectionPolicySha256": "3ca93bcd93e8ea2f741af3a07ff802e9d2fbedbee24b79492a9b9c61320cd73a",
+  "publicCandidateSha": "64aef841c90df4c690c8bede89dabba3a5c1fa5d",
+  "publicManifestSha256": "9d076e1c604e22e77ce05fe13acc0ae3d10c56b43ac2992e390b51166073f06a",
+  "projectionPolicySha256": "5abf28a653f94b0e84fe03e326e2994a1bb9dbcca80c41222480cba760dab778",
   "promotionPolicySha256": "bfc78c0b1475c5016ba55948f24cad95ae67eb8a823e70329c295ddbe0b47a20",
-  "bundleSha256": "a899bd8e0db16bd3845f8367116526d4646e6845aa4b22e5699b516c363900f8",
-  "publicWorkflowSha": "493ff4fb9e4d2ec7be969594fce66f3d64bd1d84",
-  "workflowRunId": 48545951375,
+  "bundleSha256": "4ff08d0cb97ffa463e75bfddf6de1af0b29a7f898150a7c55afbb07426fda8cb",
+  "publicWorkflowSha": "f35dabcc372d6802402178fd10d7bc34bbee6959",
+  "workflowRunId": 48636454410,
   "workflowRunAttempt": 1,
-  "artifactId": 16405777602,
-  "artifactArchiveSha256": "4d52a4e0442566101603332ecd644c3fb7ac6853efc405e7df70934d66677cf6",
-  "buildReceiptSha256": "3f27cd886fc1fb043471fd5cd66789140db125988f661fe93bee8f94cd6c003d",
-  "promotionControlSha": "5ce83222c1cbae192c9cc4ef5050a7b8ebb0019e",
-  "previousDeploymentHead": "7e0e65007d02364f9195a2eaf3ebb0e397cc28fc",
+  "artifactId": 16451585407,
+  "artifactArchiveSha256": "830ca3fdeffcfaefb8ad479d457469884d9e2a367e02a2b3bd11ff945633b2b9",
+  "buildReceiptSha256": "c9b51a7bc85170be3fde4c923df011e3f9768a169c8f3383e2eea088dc37abc5",
+  "promotionControlSha": "d6692d3019d1e4576f1cedc7bc01e1a068be8ac9",
+  "previousDeploymentHead": "79ffedc9357cd27bdde8f9695b8e790be8ef3081",
   "approvedGateCount": 3,
-  "approvalSha256": "450b409f51f83518ca1eb814f199e25e4496091964309335a38ce44133fd324d",
+  "approvalSha256": "3a008a4042d5a67c09dcc84472b1f69267a59413f8437ad46436f32f294047ad",
   "promotionRequest": {
     "schemaVersion": 1,
     "eventName": "push",
     "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
-    "promotionControlSha": "5ce83222c1cbae192c9cc4ef5050a7b8ebb0019e",
+    "promotionControlSha": "d6692d3019d1e4576f1cedc7bc01e1a068be8ac9",
     "workflowRef": "mark-e-deyoung/osd-pages-writer-rehearsal/.github/workflows/public-promote-exact.yml@refs/heads/release-control",
-    "workflowSha": "5ce83222c1cbae192c9cc4ef5050a7b8ebb0019e",
+    "workflowSha": "d6692d3019d1e4576f1cedc7bc01e1a068be8ac9",
     "actor": "mark-e-deyoung",
     "actorId": 1854350,
     "triggeringActor": "mark-e-deyoung",
-    "approvalSha256": "450b409f51f83518ca1eb814f199e25e4496091964309335a38ce44133fd324d",
+    "approvalSha256": "3a008a4042d5a67c09dcc84472b1f69267a59413f8437ad46436f32f294047ad",
     "requestPath": ".github/promotion-request.json",
-    "requestSha256": "e4ea6944e3701f76e4088a87da57dd9396c4621635e4617f614f62ae4f10ce49",
+    "requestSha256": "16a37a72cfb3053afdf5c8016fca0f5058ca775ce38e8d479046e69c0365d725",
     "requestBytes": 113
   },
-  "promotionRunId": 48550850320,
+  "promotionRunId": 48640892468,
   "promotionRunAttempt": 1,
   "files": [
     {
@@ -44,8 +44,8 @@
     },
     {
       "path": "404.html",
-      "bytes": 226,
-      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+      "bytes": 465,
+      "sha256": "b5fbc97b2ed651d9862e2c8128af857861d8586bcdc8cf8d1efd374b7a101433"
     },
     {
       "path": "LICENSE.txt",
@@ -58,19 +58,24 @@
       "sha256": "c90ae314eb06ec8bd1749315d0af510655b1e250045fbb46d110cb8335dc919c"
     },
     {
-      "path": "assets/known-good.txt",
-      "bytes": 45,
-      "sha256": "d1e164779a4568cf669e36131348911bbd05f86cdcfab09d2c068ea554cc4548"
+      "path": "assets/semantic-known-good.js",
+      "bytes": 385,
+      "sha256": "a3d81bad69402a044411aa547cc1ba11ae438b547fb8e9495a570dd5eff5508a"
+    },
+    {
+      "path": "assets/semantic-known-good.txt",
+      "bytes": 54,
+      "sha256": "419aeeae8b7c2d4c790ffe10d88d5a457153860f91eb5b47ec946453b96f1245"
     },
     {
       "path": "index.html",
-      "bytes": 226,
-      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+      "bytes": 465,
+      "sha256": "b5fbc97b2ed651d9862e2c8128af857861d8586bcdc8cf8d1efd374b7a101433"
     },
     {
       "path": "version.json",
       "bytes": 28,
-      "sha256": "a59a29dafabb60202a77fdaaf8ac2cdd50387d81b3c19bf4cc63c9da6af1be2e"
+      "sha256": "00aa750fd8e95466f236c342e18ef6ae6afeef122679dfec16ffc9d14d5a42df"
     }
   ]
 }

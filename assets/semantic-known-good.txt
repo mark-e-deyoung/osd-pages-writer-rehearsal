@@ -1,0 +1,1 @@
+Disposable writer fixture variant semantic-known-good
