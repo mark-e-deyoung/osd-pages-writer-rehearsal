@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
+  "status": "release-qualified",
+  "operation": "release",
+  "qualificationClass": "private-required",
+  "publicCandidateSha": "4193c1c7809fdb832ba957802c75dfa49f7cec33",
+  "publicManifestSha256": "4b41fbab4722dba52e451cbdf9388c6213d73e911428c20df1d59033b3070513",
+  "projectionPolicySha256": "3ca93bcd93e8ea2f741af3a07ff802e9d2fbedbee24b79492a9b9c61320cd73a",
+  "promotionPolicySha256": "bfc78c0b1475c5016ba55948f24cad95ae67eb8a823e70329c295ddbe0b47a20",
+  "bundleSha256": "a899bd8e0db16bd3845f8367116526d4646e6845aa4b22e5699b516c363900f8",
+  "publicWorkflowSha": "493ff4fb9e4d2ec7be969594fce66f3d64bd1d84",
+  "workflowRunId": 48545951375,
+  "workflowRunAttempt": 1,
+  "artifactId": 16405777602,
+  "artifactArchiveSha256": "4d52a4e0442566101603332ecd644c3fb7ac6853efc405e7df70934d66677cf6",
+  "buildReceiptSha256": "3f27cd886fc1fb043471fd5cd66789140db125988f661fe93bee8f94cd6c003d",
+  "promotionControlSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
+  "previousDeploymentHead": "b1316d528964a7237bcac9885aa2af47e6d5cb36",
+  "approvedGateCount": 3,
+  "approvalSha256": "0af88cacc90f188748cd528b5254e36097f03bce5aa15b40795e03418b893c16",
+  "promotionRequest": {
+    "schemaVersion": 1,
+    "eventName": "push",
+    "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
+    "promotionControlSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
+    "workflowRef": "mark-e-deyoung/osd-pages-writer-rehearsal/.github/workflows/public-promote-exact.yml@refs/heads/release-control",
+    "workflowSha": "d2c0982ede25d9cb9f77f920771032f733c6374f",
+    "actor": "mark-e-deyoung",
+    "actorId": 1854350,
+    "triggeringActor": "mark-e-deyoung",
+    "approvalSha256": "0af88cacc90f188748cd528b5254e36097f03bce5aa15b40795e03418b893c16",
+    "requestPath": ".github/promotion-request.json",
+    "requestSha256": "9f3d9630af1f4ba8065fff82064ed1099c7533a982730d757ec19864d26c63ee",
+    "requestBytes": 113
+  },
+  "promotionRunId": 48549553635,
+  "promotionRunAttempt": 1,
+  "files": [
+    {
+      "path": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "404.html",
+      "bytes": 226,
+      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 64,
+      "sha256": "ea23aa4e4bfbdc96e817eac3abdc91c6b6489e3b45ccca8b6e0902dd864e8ead"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 33,
+      "sha256": "c90ae314eb06ec8bd1749315d0af510655b1e250045fbb46d110cb8335dc919c"
+    },
+    {
+      "path": "assets/known-good.txt",
+      "bytes": 45,
+      "sha256": "d1e164779a4568cf669e36131348911bbd05f86cdcfab09d2c068ea554cc4548"
+    },
+    {
+      "path": "index.html",
+      "bytes": 226,
+      "sha256": "8bfa037d68d24281a1e8a15630b46bb8a250114da3da4edebcdcc8113a227822"
+    },
+    {
+      "path": "version.json",
+      "bytes": 28,
+      "sha256": "a59a29dafabb60202a77fdaaf8ac2cdd50387d81b3c19bf4cc63c9da6af1be2e"
+    }
+  ]
+}
