@@ -8,8 +8,12 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { digest, repository, validateApproval, verifyPromotion } from './verify-public-promotion.mjs';
 import { promotionRequestPath, resolvePromotionRequest } from './promotion-request.mjs';
+import { collectCompletionEvidence, completionPath, completionTag, isCompletionWrite,
+  resolveFixtureCompletion, verifyExistingReceipt } from './fixture-release-completion.mjs';
 
 const mode = process.argv[2];
+let completion = null;
+let completionDraftId = null;
 const fail = message => { throw new Error('public promotion: ' + message); };
 const hex = (value, size) => typeof value === 'string' && new RegExp(`^[0-9a-f]{${size}}$`).test(value);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -27,6 +31,9 @@ const publisherHeaders = { ...header, Authorization: `Bearer ${publisherToken}` 
 async function api(route, { method = 'GET', body, missing = false } = {}) {
   if (!route.startsWith('/') || route.includes('://')) fail('invalid fixed-repository API route');
   if (method !== 'GET' && mode !== 'deploy') fail('write attempted by read-only validator');
+  if (method !== 'GET' && completion && !isCompletionWrite(method, route, body, approval, completionDraftId)) {
+    fail('fixture completion allows only exact tag and release writes');
+  }
   const credentials = method === 'GET' ? readHeaders : publisherHeaders;
   const response = await fetch(apiRoot + route, { method, headers: { ...credentials, 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }), redirect: 'error', signal: AbortSignal.timeout(60000) });
@@ -184,12 +191,17 @@ async function observePages(deployment, inventory) {
     await pause(10000);
   }
   if (!built) fail('Pages deployment not observed within bounded wait');
+  return verifyServedDeployment(deployment, inventory);
+}
+
+async function verifyServedDeployment(deployment, inventory, ordinaryUrl = false) {
   const files = inventory.filter(item => item.path !== '.nojekyll').concat({ path: 'PUBLIC-DEPLOYMENT-RECEIPT.json',
     bytes: deployment.receiptBytes.length, sha256: digest(deployment.receiptBytes) });
   let observed = false;
   for (let attempt = 0; attempt < 12; attempt++) {
     const results = await Promise.all(files.map(async file => {
-      const url = `https://mark-e-deyoung.github.io/osd-pages-writer-rehearsal/${file.path.split('/').map(encodeURIComponent).join('/')}?release=${deployment.commitSha}`;
+      const suffix = ordinaryUrl ? '' : '?release=' + deployment.commitSha;
+      const url = `https://mark-e-deyoung.github.io/osd-pages-writer-rehearsal/${file.path.split('/').map(encodeURIComponent).join('/')}${suffix}`;
       const response = await fetch(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000) });
       if (!response.ok) return false;
       const bytes = new Uint8Array(await response.arrayBuffer());
@@ -232,6 +244,7 @@ async function publishRelease(version, deployment, observation, notes) {
     target_commitish: approval.publicCandidateSha, name: `Open Space Duel ${version}`,
     body: notes, draft: true, prerelease: version.includes('-') } });
   if (!Number.isSafeInteger(created.id) || created.draft !== true) fail('draft release creation did not return identity');
+  if (completion) completionDraftId = created.id;
   save('draft-release.json', { id: created.id, tag, target: approval.publicCandidateSha });
   await requireExactTag();
   const assets = new Map([
@@ -271,6 +284,23 @@ const requestBinding = resolvePromotionRequest({ environment: process.env, check
     { cwd: root, maxBuffer: 1024 }) : null });
 const approvalSha = requestBinding.approvalSha256;
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `evidence_path=${evidence}\n`);
+if (pushed && fs.existsSync(path.join(root, completionPath))) {
+  if (!hex(event.before, 40)) fail('invalid prior control identity for completion marker');
+  const currentMarker = fs.readFileSync(path.join(root, completionPath));
+  const checkedMarker = execFileSync('git', ['cat-file', 'blob', `${controlSha}:${completionPath}`], { cwd: root, maxBuffer: 2048 });
+  if (!currentMarker.equals(checkedMarker)) fail('completion marker differs from exact control Git blob');
+  const previous = await api('/contents/' + completionPath + '?ref=' + event.before, { missing: true });
+  if (previous && (previous.type !== 'file' || previous.encoding !== 'base64' || typeof previous.content !== 'string')) {
+    fail('invalid previous completion marker source');
+  }
+  completion = resolveFixtureCompletion({ repository, before: event.before, marker: checkedMarker,
+    previousMarker: previous ? Buffer.from(previous.content, 'base64') : null, requestBinding });
+}
+if (mode === 'deploy' && (completion || process.env.OSD_FIXTURE_COMPLETION_EXPECTED === 'true') &&
+    Boolean(completion) !== (process.env.OSD_FIXTURE_COMPLETION_EXPECTED === 'true')) {
+  fail('publisher credential mode differs from the read-only verification');
+}
+if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `completion=${Boolean(completion)}\n`);
 save('promotion-request-observation.json', requestBinding);
 
 const approvalBytes = fs.readFileSync(path.join(root, '.github/release-approvals', approvalSha + '.json'));
@@ -295,29 +325,55 @@ const bundle = fs.readFileSync(path.join(unpacked, 'artifact/osd-spa.tar.gz'));
 const inventory = JSON.parse(fs.readFileSync(path.join(unpacked, 'SITE-INVENTORY.json')));
 if (typeof receipt.publicCandidateRef !== 'string' || !/^candidate\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(receipt.publicCandidateRef) ||
     receipt.publicCandidateRef.includes('..') || receipt.publicCandidateRef.includes('//')) fail('invalid candidate ref');
-const control = await observeControl(receipt.publicCandidateRef, approval.expectedDeploymentHead);
+const control = await observeControl(receipt.publicCandidateRef, completion?.deploymentSha ?? approval.expectedDeploymentHead);
+let original = null;
+if (completion) {
+  if (approval.operation !== 'release' || approval.expectedDeploymentHead !== completion.deploymentParentSha) {
+    fail('completion approval must name the original release predecessor');
+  }
+  original = await collectCompletionEvidence({ exact: completion, api, allPages, githubBlob });
+}
 let knownGood = null;
 if (approval.operation === 'rollback') {
   knownGood = { commitSha: approval.knownGood.deploymentCommitSha,
     receiptBytes: await githubBlob(`/contents/PUBLIC-DEPLOYMENT-RECEIPT.json?ref=${approval.knownGood.deploymentCommitSha}`) };
 }
+// The old approval describes the parent of the verified existing Pages commit.
+const qualificationControl = completion ? { ...control,
+  commitSha: completion.originalControlSha, deploymentHead: completion.deploymentParentSha } : control;
 const qualified = verifyPromotion({ approval, buildReceiptBytes, bundleBytes: bundle,
-  artifactArchiveBytes: archive, run, jobs, artifact, control, knownGood });
+  artifactArchiveBytes: archive, run, jobs, artifact, control: qualificationControl, knownGood });
 const version = JSON.parse(fs.readFileSync(path.join(unpacked, 'site/version.json'))).version;
 if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$/.test(version)) fail('invalid release version');
 let notes = null;
-if (approval.operation === 'release') {
-  notes = fs.readFileSync(path.join(root, '.github/release-notes', `v${version}.md`), 'utf8');
+if (completion && 'v' + version !== completionTag) fail('completion is restricted to v0.0.4-fixture');
+async function requireAbsentRelease() {
   if (await api('/releases/tags/v' + version, { missing: true }) || await api('/git/ref/tags/v' + version, { missing: true })) {
     fail('release or tag already exists; reconcile without overwriting');
   }
 }
+if (approval.operation === 'release') {
+  notes = fs.readFileSync(path.join(root, '.github/release-notes', `v${version}.md`), 'utf8');
+  await requireAbsentRelease();
+}
 save('native-evidence.json', { run, jobs, artifact, control });
 save('qualified-promotion.json', qualified);
-if (mode === 'deploy') {
+if (completion) {
+  const deployment = verifyExistingReceipt({ exact: completion, evidence: original, qualified, inventory, requestBinding });
+  save('fixture-completion-source.json', { ...completion, observedPagesBuild: original.build.url,
+    originalRunConclusion: original.run.conclusion, sourceControl: control.commitSha });
+  const observation = await verifyServedDeployment(deployment, inventory, true);
+  await observeControl(receipt.publicCandidateRef, completion.deploymentSha);
+  if (mode === 'deploy') {
+    await requireAbsentRelease();
+    await publishRelease(version, deployment, observation, notes);
+    await observeControl(receipt.publicCandidateRef, completion.deploymentSha);
+  }
+} else if (mode === 'deploy') {
   const deployment = await commitExactSite(path.join(unpacked, 'site'), qualified, inventory);
   const observation = await observePages(deployment, inventory);
   if (approval.operation === 'release') await publishRelease(version, deployment, observation, notes);
 }
-console.log(JSON.stringify({ status: mode === 'deploy' ? 'PROMOTION_COMPLETE' : 'PROMOTION_READ_ONLY_VERIFIED',
+console.log(JSON.stringify({ status: completion && mode === 'deploy' ? 'FIXTURE_RELEASE_COMPLETION_COMPLETE' :
+  mode === 'deploy' ? 'PROMOTION_COMPLETE' : 'PROMOTION_READ_ONLY_VERIFIED',
   publicCandidateSha: approval.publicCandidateSha, bundleSha256: approval.bundleSha256, evidence }));

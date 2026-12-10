@@ -5,7 +5,7 @@ on:
   # works without registering a dispatch workflow on the Pages default branch.
   push:
     branches: [release-control]
-    paths: ['.github/promotion-request.json']
+    paths: ['.github/promotion-request.json', '.github/fixture-release-completion.json']
   workflow_dispatch:
     inputs:
       approval_sha256:
@@ -35,9 +35,12 @@ jobs:
       vars.OSD_FIXTURE_PROMOTION_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      completion: ${{ steps.verification.outputs.completion }}
     permissions:
       contents: read
       actions: read
+      pages: read
     steps:
       - name: Checkout immutable protected control only
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -99,7 +102,7 @@ jobs:
           owner: mark-e-deyoung
           repositories: osd-pages-writer-rehearsal
           permission-contents: write
-          permission-pages: write
+          permission-pages: ${{ needs.verify.outputs.completion != 'true' && 'write' || '' }}
           skip-token-revoke: false
       - name: Confirm disposable publisher installation and exact repository
         env:
@@ -117,6 +120,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OSD_PUBLISHER_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          OSD_FIXTURE_COMPLETION_EXPECTED: ${{ needs.verify.outputs.completion }}
           APPROVAL_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.approval_sha256 || '' }}
         run: node .github/public-tests/promote-public-artifact.mjs deploy
       - name: Preserve deployment and partial-failure evidence
