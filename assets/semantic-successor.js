@@ -3,7 +3,7 @@ if (['/osd-pages-writer-rehearsal/', '/osd-pages-writer-rehearsal/index.html'].i
   const output = document.querySelector('#fixture-count');
   let count = 0;
   trigger.addEventListener('click', () => {
-    count += 1;
+    count += 2;
     output.value = String(count);
   });
   trigger.disabled = false;
