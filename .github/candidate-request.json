@@ -1,5 +1,5 @@
 {
   "schemaVersion": 1,
-  "variant": "successor",
-  "candidateCommitSha": "70b3678249449cc7211205c1a011192cb64c5cb5"
+  "variant": "semantic-known-good",
+  "candidateCommitSha": "64aef841c90df4c690c8bede89dabba3a5c1fa5d"
 }

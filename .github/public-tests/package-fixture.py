@@ -1,4 +1,4 @@
-"""Build and independently verify the two public-safe Pages rehearsal variants."""
+"""Build and independently verify the public-safe Pages rehearsal variants."""
 
 import gzip
 import hashlib
@@ -15,7 +15,9 @@ import zipfile
 
 REPOSITORY = 'mark-e-deyoung/osd-pages-writer-rehearsal'
 BASE_PATH = '/osd-pages-writer-rehearsal/'
-VARIANTS = {'known-good': '0.0.1-fixture', 'successor': '0.0.2-fixture'}
+VARIANTS = {'known-good': '0.0.1-fixture', 'successor': '0.0.2-fixture',
+            'semantic-known-good': '0.0.3-fixture', 'semantic-successor': '0.0.4-fixture'}
+SEMANTIC_STEPS = {'semantic-known-good': 1, 'semantic-successor': 2}
 
 
 def canonical(value):
@@ -36,6 +38,23 @@ def payload(variant):
     page = (f'<!doctype html><meta charset="utf-8"><title>Disposable Pages rehearsal</title>'
             f'<h1>Disposable Pages rehearsal</h1><p>{variant} {version}</p>'
             f'<a href="{BASE_PATH}{asset}">Synthetic payload</a>\n').encode()
+    executable = {}
+    if variant in SEMANTIC_STEPS:
+        entry = f'assets/{variant}.js'
+        page += (f'<button id="fixture-trigger" disabled>Exercise</button> '
+                 f'<output id="fixture-count" aria-live="polite">0</output>\n'
+                 f'<script type="module" crossorigin src="{BASE_PATH}{entry}"></script>\n').encode()
+        executable[entry] = (f'''if (['{BASE_PATH}', '{BASE_PATH}index.html'].includes(window.location.pathname)) {{
+  const trigger = document.querySelector('#fixture-trigger');
+  const output = document.querySelector('#fixture-count');
+  let count = 0;
+  trigger.addEventListener('click', () => {{
+    count += {SEMANTIC_STEPS[variant]};
+    output.value = String(count);
+  }});
+  trigger.disabled = false;
+}}
+''').encode()
     return {
         '.nojekyll': b'',
         'index.html': page,
@@ -44,6 +63,7 @@ def payload(variant):
         'LICENSE.txt': b'Dedicated synthetic rehearsal fixture. Public domain (CC0 1.0).\n',
         'THIRD_PARTY_NOTICES.txt': b'No third-party payload material.\n',
         asset: f'Disposable writer fixture variant {variant}\n'.encode(),
+        **executable,
     }
 
 

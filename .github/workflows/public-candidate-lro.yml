@@ -10,7 +10,7 @@ on:
         description: Synthetic writer rehearsal fixture variant
         type: choice
         required: true
-        options: [known-good, successor]
+        options: [known-good, successor, semantic-known-good, semantic-successor]
       candidate_sha:
         description: Exact protected candidate commit for this variant
         type: string
@@ -51,7 +51,7 @@ jobs:
             tuple=$(node .github/public-tests/rehearsal-candidate-request.mjs .github/candidate-request.json)
             read -r VARIANT EXPECTED_SHA <<< "$tuple"
           fi
-          case "$VARIANT" in known-good|successor) ;; *) exit 1 ;; esac
+          case "$VARIANT" in known-good|successor|semantic-known-good|semantic-successor) ;; *) exit 1 ;; esac
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           ref="candidate/$VARIANT"
           line=$(git ls-remote --exit-code https://github.com/mark-e-deyoung/osd-pages-writer-rehearsal.git "refs/heads/$ref")
