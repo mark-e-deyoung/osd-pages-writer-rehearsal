@@ -14,17 +14,21 @@ const fail = message => { throw new Error('public promotion: ' + message); };
 const hex = (value, size) => typeof value === 'string' && new RegExp(`^[0-9a-f]{${size}}$`).test(value);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const apiRoot = `https://api.github.com/repos/${repository}`;
-const token = process.env.GITHUB_TOKEN;
+const readToken = process.env.GITHUB_TOKEN;
+const publisherToken = process.env.OSD_PUBLISHER_TOKEN;
 const controlSha = process.env.GITHUB_SHA;
 const evidence = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'osd-promotion-'));
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const save = (name, value) => fs.writeFileSync(path.join(evidence, name), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
-const header = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' };
+const header = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+const readHeaders = { ...header, Authorization: `Bearer ${readToken}` };
+const publisherHeaders = { ...header, Authorization: `Bearer ${publisherToken}` };
 
 async function api(route, { method = 'GET', body, missing = false } = {}) {
   if (!route.startsWith('/') || route.includes('://')) fail('invalid fixed-repository API route');
   if (method !== 'GET' && mode !== 'deploy') fail('write attempted by read-only validator');
-  const response = await fetch(apiRoot + route, { method, headers: { ...header, 'Content-Type': 'application/json' },
+  const credentials = method === 'GET' ? readHeaders : publisherHeaders;
+  const response = await fetch(apiRoot + route, { method, headers: { ...credentials, 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }), redirect: 'error', signal: AbortSignal.timeout(60000) });
   if (missing && response.status === 404) return null;
   if (!response.ok) fail(`GitHub ${method} ${route.split('?')[0]} failed (${response.status}); reconcile any already recorded mutation`);
@@ -48,7 +52,7 @@ async function allPages(route, key) {
 
 async function archiveBytes(artifact) {
   const response = await fetch(apiRoot + `/actions/artifacts/${artifact.id}/zip`, {
-    headers: header, redirect: 'manual', signal: AbortSignal.timeout(60000),
+    headers: readHeaders, redirect: 'manual', signal: AbortSignal.timeout(60000),
   });
   if (response.status !== 302) fail('expected GitHub artifact redirect');
   const location = new URL(response.headers.get('location'));
@@ -238,7 +242,7 @@ async function publishRelease(version, deployment, observation, notes) {
   ]);
   for (const [name, bytes] of assets) {
     const response = await fetch(`https://uploads.github.com/repos/${repository}/releases/${created.id}/assets?name=${encodeURIComponent(name)}`, {
-      method: 'POST', headers: { ...header, 'Content-Type': 'application/octet-stream' }, body: bytes,
+      method: 'POST', headers: { ...publisherHeaders, 'Content-Type': 'application/octet-stream' }, body: bytes,
       redirect: 'error', signal: AbortSignal.timeout(60000),
     });
     if (!response.ok) fail(`release asset upload failed (${response.status}); draft remains for reconciliation`);
@@ -255,7 +259,9 @@ async function publishRelease(version, deployment, observation, notes) {
     publicCandidateSha: approval.publicCandidateSha, bundleSha256: approval.bundleSha256 });
 }
 
-if (!['verify', 'deploy'].includes(mode) || !token || !hex(controlSha, 40)) fail('invalid promotion mode, token, or control identity');
+if (!['verify', 'deploy'].includes(mode) || !readToken || !hex(controlSha, 40)) fail('invalid promotion mode, read token, or control identity');
+if (mode === 'deploy' && (!publisherToken || publisherToken === readToken)) fail('deploy requires a distinct publisher token');
+if (mode === 'verify' && publisherToken) fail('read-only verification must not receive a publisher token');
 const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));
 const pushed = process.env.GITHUB_EVENT_NAME === 'push';

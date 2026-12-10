@@ -40,20 +40,27 @@ const answer=(value,status=200,headers={})=>new Response(status===204?null:JSON.
 process.on('exit',()=>fs.writeFileSync(process.env.FIXTURE_LOG,JSON.stringify(requests)));
 globalThis.fetch=async function(url,options={}){
  url=new URL(String(url));const method=options.method||'GET';const body=options.body&&typeof options.body==='string'?JSON.parse(options.body):undefined;
- const route=url.pathname.replace('/repos/'+input.repository,'');requests.push({host:url.hostname,route,method,body});
+ const route=url.pathname.replace('/repos/'+input.repository,'');
+ const auth=options.headers?.Authorization;
+ const role=auth==='Bearer offline-fixture-reader-token'?'reader':
+    auth==='Bearer offline-fixture-publisher-token'?'publisher':auth===undefined?'none':'other';
+ requests.push({host:url.hostname,route,method,body,role});
  if(url.hostname==='artifact.example.invalid'){
   assert.equal(options.headers,undefined,'GitHub credential must not follow artifact redirect');
   return new Response(fs.readFileSync(input.archivePath));
  }
  if(url.hostname==='mark-e-deyoung.github.io'){
+  assert.equal(role,'none','credentials must not reach public Pages URLs');
   const file=decodeURIComponent(url.pathname.replace('/osd-pages-writer-rehearsal/',''));
   const entry=finalTree.find(item=>item.path===file);assert.ok(entry,'unexpected served path');return new Response(blobs.get(entry.sha));
  }
  if(url.hostname==='uploads.github.com'){
-  assert.equal(method,'POST');const bytes=Buffer.from(options.body);return answer({size:bytes.length,digest:'sha256:'+digest(bytes)});
+  assert.equal(method,'POST');
+  if(role!=='publisher')return answer({message:'unexpected upload credential role'},403);
+  const bytes=Buffer.from(options.body);return answer({size:bytes.length,digest:'sha256:'+digest(bytes)});
  }
  assert.equal(url.hostname,'api.github.com','network escape from provider fixture');
- assert.equal(options.headers.Authorization,'Bearer disposable-no-permissions-token');
+ if(role!==(method==='GET'?'reader':'publisher'))return answer({message:'unexpected GitHub API credential role'},403);
  if(route==='/actions/runs/123/attempts/2')return answer(input.run);
  if(route==='/actions/runs/123/attempts/2/jobs')return answer(input.jobs);
  if(route==='/actions/runs/123/artifacts')return answer({total_count:1,artifacts:[input.artifact]});
@@ -184,7 +191,8 @@ function fixture(scenario = 'accepted') {
   fs.writeFileSync(inputPath, JSON.stringify(input)); fs.writeFileSync(preload, interceptor);
   return { directory, run(mode, environment = {}) {
     const result = spawnSync(process.execPath, ['--import', preload, path.join(scripts, 'promote-public-artifact.mjs'), mode], {
-      cwd: control, encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: 'disposable-no-permissions-token', GITHUB_SHA: controlSha,
+      cwd: control, encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: 'offline-fixture-reader-token',
+        OSD_PUBLISHER_TOKEN: mode === 'deploy' ? 'offline-fixture-publisher-token' : '', GITHUB_SHA: controlSha,
         APPROVAL_SHA256: dispatch ? approvalSha : '', GITHUB_REPOSITORY: repository, GITHUB_REF: 'refs/heads/release-control', GITHUB_REF_PROTECTED: 'true',
         GITHUB_WORKFLOW_REF: `${repository}/.github/workflows/public-promote-exact.yml@refs/heads/release-control`,
         GITHUB_WORKFLOW_SHA: controlSha, GITHUB_ACTOR: 'mark-e-deyoung', GITHUB_ACTOR_ID: '1854350', GITHUB_TRIGGERING_ACTOR: 'mark-e-deyoung',
@@ -204,6 +212,7 @@ test('complete read-only qualification makes no provider mutation', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /PROMOTION_READ_ONLY_VERIFIED/);
     assert.ok(result.requests.every(request => request.method === 'GET'));
+    assert.ok(result.requests.every(request => request.role === (request.host === 'api.github.com' ? 'reader' : 'none')));
   } finally { fs.rmSync(f.directory, { recursive: true, force: true }); }
 });
 
@@ -218,6 +227,11 @@ test('complete writer publishes exact inert bytes with an ordinary predecessor-b
     assert.equal(result.requests.filter(request => request.method === 'POST' && request.route === '/git/refs').length, 1);
     assert.ok(result.requests.filter(request => request.method === 'GET' && request.route === '/git/ref/tags/v0.4.0').length >= 5);
     assert.equal(result.requests.filter(request => request.host === 'uploads.github.com').length, 6);
+    for (const request of result.requests) {
+      if (request.host === 'api.github.com') assert.equal(request.role, request.method === 'GET' ? 'reader' : 'publisher');
+      else if (request.host === 'uploads.github.com') assert.equal(request.role, 'publisher');
+      else assert.equal(request.role, 'none');
+    }
     assert.ok(result.requests.some(request => request.route === '/releases/99' && request.body.draft === false));
     assert.ok(result.evidence.includes('created-release-tag.json'));
     assert.ok(result.evidence.includes('published-release.json'));
@@ -225,6 +239,48 @@ test('complete writer publishes exact inert bytes with an ordinary predecessor-b
     assert.ok(!result.requests.some(request => request.method !== 'GET' &&
       (request.route.startsWith('/git/refs/heads/release-control') || request.route.startsWith('/contents/') ||
        request.route.startsWith('/rulesets') || request.route.startsWith('/pulls'))));
+  } finally { fs.rmSync(f.directory, { recursive: true, force: true }); }
+});
+
+test('invalid credential roles fail before contacting any provider', () => {
+  const f = fixture();
+  try {
+    for (const [mode, env] of [
+      ['deploy', { OSD_PUBLISHER_TOKEN: '' }],
+      ['deploy', { OSD_PUBLISHER_TOKEN: 'offline-fixture-reader-token' }],
+      ['verify', { OSD_PUBLISHER_TOKEN: 'offline-fixture-publisher-token' }],
+    ]) {
+      const result = f.run(mode, env);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /publisher token/);
+      assert.equal(result.requests.length, 0);
+    }
+  } finally { fs.rmSync(f.directory, { recursive: true, force: true }); }
+});
+
+test('provider refuses a publisher credential on the first read', () => {
+  const f = fixture();
+  try {
+    const result = f.run('deploy', { GITHUB_TOKEN: 'offline-fixture-publisher-token',
+      OSD_PUBLISHER_TOKEN: 'offline-fixture-other-token' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GitHub GET .* failed \(403\)/);
+    assert.equal(result.requests.length, 1);
+    assert.equal(result.requests[0].method, 'GET');
+    assert.equal(result.requests[0].role, 'publisher');
+  } finally { fs.rmSync(f.directory, { recursive: true, force: true }); }
+});
+
+test('provider refuses an unauthorized credential on the first write without changing a ref', () => {
+  const f = fixture();
+  try {
+    const result = f.run('deploy', { OSD_PUBLISHER_TOKEN: 'offline-fixture-other-token' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GitHub POST \/git\/blobs failed \(403\)/);
+    const writes = result.requests.filter(request => request.method !== 'GET');
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].route, '/git/blobs');
+    assert.equal(writes[0].role, 'other');
   } finally { fs.rmSync(f.directory, { recursive: true, force: true }); }
 });
 
