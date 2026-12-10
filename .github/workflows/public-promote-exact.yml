@@ -1,0 +1,128 @@
+name: Promote exact approved public artifact
+
+on:
+  # A reviewed request merged into the protected non-default control branch
+  # works without registering a dispatch workflow on the Pages default branch.
+  push:
+    branches: [release-control]
+    paths: ['.github/promotion-request.json']
+  workflow_dispatch:
+    inputs:
+      approval_sha256:
+        description: SHA-256 of the independent V4 JSON committed under .github/release-approvals
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: open-space-duel-exact-release-promotion
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify exact release decision and native evidence
+    # Default-off containment switch. Enable only after the protected-control
+    # and publication-credential separation is observed and recorded privately.
+    if: >-
+      github.repository == 'mark-e-deyoung/osd-pages-writer-rehearsal' &&
+      github.ref == 'refs/heads/release-control' && github.ref_protected &&
+      github.actor == 'mark-e-deyoung' && github.actor_id == '1854350' &&
+      github.triggering_actor == 'mark-e-deyoung' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.OSD_FIXTURE_PROMOTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout immutable protected control only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Independently verify native evidence and exact artifact
+        id: verification
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPROVAL_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.approval_sha256 || '' }}
+        run: node .github/public-tests/promote-public-artifact.mjs verify
+      - name: Preserve read-only verification evidence
+        if: always() && steps.verification.outputs.evidence_path != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: exact-promotion-read-only-evidence
+          path: ${{ steps.verification.outputs.evidence_path }}/*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    name: Publish the exact independently approved artifact
+    needs: verify
+    if: >-
+      github.repository == 'mark-e-deyoung/osd-pages-writer-rehearsal' &&
+      github.ref == 'refs/heads/release-control' && github.ref_protected &&
+      github.actor == 'mark-e-deyoung' && github.actor_id == '1854350' &&
+      github.triggering_actor == 'mark-e-deyoung' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.OSD_FIXTURE_PROMOTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: disposable-pages-publisher
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout immutable protected control only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Mint disposable scoped publisher credential
+        id: publisher-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.OSD_FIXTURE_PUBLISHER_CLIENT_ID }}
+          private-key: ${{ secrets.OSD_FIXTURE_PUBLISHER_PRIVATE_KEY }}
+          owner: mark-e-deyoung
+          repositories: osd-pages-writer-rehearsal
+          permission-actions: read
+          permission-contents: write
+          permission-pages: write
+          skip-token-revoke: false
+      - name: Confirm disposable publisher installation and exact repository
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          OBSERVED_INSTALLATION_ID: ${{ steps.publisher-token.outputs.installation-id }}
+          EXPECTED_INSTALLATION_ID: ${{ vars.OSD_FIXTURE_PUBLISHER_INSTALLATION_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_INSTALLATION_ID" =~ ^[0-9]+$ ]]
+          [[ "$OBSERVED_INSTALLATION_ID" == "$EXPECTED_INSTALLATION_ID" ]]
+          test "$(gh api /installation/repositories --jq '[.total_count, .repositories[0].full_name, .repositories[0].private] | @json')" = '[1,"mark-e-deyoung/osd-pages-writer-rehearsal",false]'
+      - name: Re-observe, publish exact bytes, and verify served release
+        id: promotion
+        env:
+          GITHUB_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          APPROVAL_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.approval_sha256 || '' }}
+        run: node .github/public-tests/promote-public-artifact.mjs deploy
+      - name: Preserve deployment and partial-failure evidence
+        if: always() && steps.promotion.outputs.evidence_path != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: exact-promotion-write-evidence
+          path: ${{ steps.promotion.outputs.evidence_path }}/*.json
+          if-no-files-found: warn
+          retention-days: 90

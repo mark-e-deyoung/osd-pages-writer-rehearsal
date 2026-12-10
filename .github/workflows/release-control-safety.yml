@@ -1,0 +1,29 @@
+name: Release control safety
+
+on:
+  pull_request:
+    branches: [release-control]
+  push:
+    branches: [release-control]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safety:
+    name: Release control safety
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Qualify exact-artifact and safe materialization guards
+        run: |
+          node --check .github/public-tests/promote-public-artifact.mjs
+          node --test .github/public-tests/verify-public-promotion.test.mjs .github/public-tests/promotion-request.test.mjs .github/public-tests/promote-public-artifact.test.mjs
+          python3 .github/public-tests/safe-public-artifact.test.py
