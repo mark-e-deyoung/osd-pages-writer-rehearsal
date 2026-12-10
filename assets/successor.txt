@@ -1,1 +1,0 @@
-Disposable writer fixture variant successor
