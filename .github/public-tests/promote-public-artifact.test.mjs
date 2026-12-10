@@ -129,7 +129,7 @@ function fixture(scenario = 'accepted') {
   const control = path.join(directory, 'control');
   const scripts = path.join(control, '.github/public-tests');
   fs.mkdirSync(scripts, { recursive: true });
-  for (const file of ['promote-public-artifact.mjs', 'promotion-request.mjs', 'verify-public-promotion.mjs', 'safe-public-artifact.py']) fs.copyFileSync(path.join(here, file), path.join(scripts, file));
+  for (const file of ['promote-public-artifact.mjs', 'promotion-request.mjs', 'fixture-release-completion.mjs', 'verify-public-promotion.mjs', 'safe-public-artifact.py']) fs.copyFileSync(path.join(here, file), path.join(scripts, file));
   execFileSync('python3', ['-c', pythonBundle, directory]);
   const bundle = fs.readFileSync(path.join(directory, 'osd-spa.tar.gz'));
   const receipt = { schemaVersion: 1, publicRepository: repository, publicCandidateRef: 'candidate/fixture', publicCandidateSha: sha('a'),

@@ -25,5 +25,5 @@ jobs:
       - name: Qualify exact-artifact and safe materialization guards
         run: |
           node --check .github/public-tests/promote-public-artifact.mjs
-          node --test .github/public-tests/verify-public-promotion.test.mjs .github/public-tests/promotion-request.test.mjs .github/public-tests/promote-public-artifact.test.mjs
+          node --test .github/public-tests/verify-public-promotion.test.mjs .github/public-tests/promotion-request.test.mjs .github/public-tests/promote-public-artifact.test.mjs .github/public-tests/fixture-release-completion.test.mjs
           python3 .github/public-tests/safe-public-artifact.test.py

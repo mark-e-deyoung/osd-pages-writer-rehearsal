@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "originalControlSha": "42c51f34f592d164a2778e1fce924f19544f7439",
+  "originalRunId": 48662873219,
+  "originalRunAttempt": 1,
+  "verifyJobId": 149568169555,
+  "failedPublishJobId": 149568425468,
+  "approvalSha256": "cfae9dd2392031f2519af8179ad442982f576da0909d180d23aff0498d8eaa1e",
+  "deploymentSha": "332a1271f1e4f53a749442e30cdcd01d39bf4afa",
+  "deploymentParentSha": "720153d4c286d56dc4e8c1635e93c9c301da5e1c",
+  "deploymentReceiptSha256": "7d2216e13cf33ae4fda6b1b00d0e47910fa27ad1f8e2c6d1f997811d4f458325",
+  "pagesBuildId": 1452639732
+}
