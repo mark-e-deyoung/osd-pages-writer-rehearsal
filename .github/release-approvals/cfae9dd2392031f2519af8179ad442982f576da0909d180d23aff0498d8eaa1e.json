@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "decision": "approved",
+  "operation": "release",
+  "publicRepository": "mark-e-deyoung/osd-pages-writer-rehearsal",
+  "qualificationClass": "private-required",
+  "publicCandidateSha": "c300a06c40bedb420d1ae32a36ffee93b2b8a031",
+  "publicManifestSha256": "e32d0ba4c2870ffe26527d4baa2e89aa5d040f6019068bdead86938e228af9a9",
+  "projectionPolicySha256": "5abf28a653f94b0e84fe03e326e2994a1bb9dbcca80c41222480cba760dab778",
+  "promotionPolicySha256": "bfc78c0b1475c5016ba55948f24cad95ae67eb8a823e70329c295ddbe0b47a20",
+  "bundleSha256": "fd009c022335a40741bf4985f2d3f585b7b49e1dc37c2e1411dd93b924c395bb",
+  "publicWorkflowSha": "0bc49e374e75c3150d70c8542b4d6e6356176ffd",
+  "workflowRunId": 48637069354,
+  "workflowRunAttempt": 1,
+  "artifactId": 16451711838,
+  "artifactArchiveSha256": "86fa6405e03305d1e2b9c40badef8778394ce20199f494f2beb2b29766349b13",
+  "buildReceiptSha256": "3d46dcfc3ec8d19ef0841bbe07df159dd366f2c03050ea84662dd566967a13df",
+  "expectedDeploymentHead": "720153d4c286d56dc4e8c1635e93c9c301da5e1c",
+  "gates": {
+    "rights": "cleared",
+    "sourceBoundary": "approved",
+    "privateQualification": "passed"
+  },
+  "knownGood": null
+}
